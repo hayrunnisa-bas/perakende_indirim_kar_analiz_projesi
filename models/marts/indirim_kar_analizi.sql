@@ -5,30 +5,30 @@ with sales as (
 ),
 
 indirim_karsilastirma as (
-    select 
-        "Product ID",
-        "Category",
-        "Discount", -- İndirim oranı/tutarı
-        "Price",    -- Birim fiyat
-        "Units Sold", -- Satılan adet
-        -- Toplam ciro (Satış Adedi * Fiyat)
-        ("Units Sold" * "Price") as toplam_ciro,
-        -- İndirimin ciroya ve kârlılığa etkisini ölçmek için gruplama yapıyoruz
-        case 
-            when "Discount" = 0 then 'Indirimsiz'
-            when "Discount" > 0 and "Discount" <= 10 then 'Dusuk Indirim (%1 - %10)'
-            when "Discount" > 10 then 'Yuksek Indirim (%10 Üstü)'
+    select
+        urun_id,
+        category,
+        discount,
+        price,
+        units_sold,
+        units_sold * price as toplam_ciro,
+        case
+            when discount = 0 then 'Indirimsiz'
+            when discount > 0 and discount <= 10
+                then 'Dusuk Indirim (%1 - %10)'
+            when discount > 10
+                then 'Yuksek Indirim (%10 Üstü)'
             else 'Diger'
         end as indirim_grubu
     from sales
 )
 
-select 
+select
     indirim_grubu,
-    "Category",
-    count("Product ID") as toplam_islem_sayisi,
-    sum("Units Sold") as toplam_satilan_urun_adedi,
-    round(avg("Price"), 2) as ortalama_fiyat,
+    category,
+    count(urun_id) as toplam_islem_sayisi,
+    sum(units_sold) as toplam_satilan_urun_adedi,
+    round(avg(price), 2) as ortalama_fiyat,
     round(sum(toplam_ciro), 2) as toplam_ciro
 from indirim_karsilastirma
 group by 1, 2
